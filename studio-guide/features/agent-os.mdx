@@ -1,0 +1,71 @@
+---
+title: "Agent OS"
+description: "Hand an AI agent a PRD and your screens, and it builds the whole app in Studio, checks its own work and reports back."
+---
+
+<Frame caption="Agent OS with runs that need you, are building, are waiting in line and are done">
+  <img src="/images/agent-os/home.png" alt="The Agent OS page with the machine status and runs grouped by state" />
+</Frame>
+
+## Overview
+
+**Agent OS** builds a whole app for you. Give it a **PRD** (product requirements document), **screen images** and, if the app has a backend, an **API spec**. An AI agent builds a new Studio project from them, checks every screen and API call, fixes what it finds and gives you a report. Then you open the project and carry on.
+
+The agent makes small choices itself, such as colours, copy and icons, and lists them as assumptions. It stops to ask you only when it is blocked.
+
+<Note>
+  Agent OS is in **alpha**. When it is turned on for your organization, **New Project** has a **Build with agent** option, and **Agent OS** in the Projects sidebar lists your runs.
+  {/* TODO: say how an organization gets the alpha turned on. */}
+</Note>
+
+## What you give it
+
+| Input | Required | Files |
+| - | - | - |
+| **PRD** | Yes | PDF, DOCX, MD or TXT |
+| **Screens** | Yes, at least one | PNG or JPG, up to 25 |
+| **API spec** | No | OpenAPI or Swagger, as JSON or YAML |
+| **Logo** | No | PNG, JPG, SVG or WebP |
+
+## How a run works
+
+1. **Reads** the PRD, screens and spec, and asks you any questions it must.
+2. **Builds** the project: first the theme, API calls, sign-in and navigation, then every screen.
+3. **Checks** each screen against its image and calls your API live, then fixes what failed, in up to two rounds.
+4. **Reports** what it built, how each screen scored, and what it could not check.
+
+## Tips for a good PRD
+
+The agent builds only what your PRD and screens say. The clearer they are, the fewer questions it asks and the closer the app comes out.
+
+**Screens**
+
+* **One image per screen.** Each screen is built from and scored against its image. A screen with no image is built from the PRD alone.
+* **Name the files after the screens**, such as `01-home.png` and `02-flight-results.png`, and use the same names in the PRD.
+* **Match the app type.** Use phone-sized screens for a mobile app and desktop screens for a web app.
+
+**PRD**
+
+* **List every screen** with what it is for, what it shows and what each button does.
+* **Write out the flows** as screens in order, such as *Search → Flight results → Booking → Confirmation*.
+* **Say where the data comes from**: which endpoint feeds each screen, or that there is no backend yet. With no backend, the agent uses sample data you can connect later.
+* **Say how users sign in** and which screens need it.
+* **Mark what is out of scope.** If a feature is for later, say so once and leave it out of the screens. A PRD that disagrees with itself or with the screens is a question the agent has to ask.
+
+**API**
+
+* **Add the API spec** when you have one. It is more reliable than endpoints described in the PRD.
+* **Make sure it has the server address**, and that the server is reachable from the internet. `localhost`, private and VPN-only addresses can't be checked.
+* **Give a test login** so the agent can call every endpoint live. Without one, those calls are listed under *Not checked* in the report.
+* **Leave keys out of the PRD.** The agent asks for any key it needs, and keeps it out of the run's saved records.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Build an app with Agent OS" icon="robot" href="/studio-guide/guides/build-an-app-with-agent-os">
+    Start a run, answer the agent and read its report, step by step.
+  </Card>
+  <Card title="Connect an API" icon="plug" href="/studio-guide/guides/connect-an-api">
+    How the API calls the agent creates work in Studio.
+  </Card>
+</CardGroup>

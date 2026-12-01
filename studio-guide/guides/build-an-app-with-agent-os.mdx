@@ -1,0 +1,177 @@
+---
+title: "Build an app with Agent OS"
+description: "Start a run from a PRD and screens, answer the agent's questions, and read the report."
+---
+
+## Overview
+
+This guide builds **Wanderly**, a travel bookings app, with Agent OS. By the end you have a Studio project with five screens bound to the Wanderly API, and a report on how each one checked out.
+
+**Prerequisites**
+
+* Agent OS turned on for your organization. See [Agent OS](/studio-guide/features/agent-os).
+* A PRD for the app. See [Tips for a good PRD](/studio-guide/features/agent-os#tips-for-a-good-prd).
+* At least one screen image. One image per screen gives the best results, because each screen is scored against its image.
+* Optional: an OpenAPI or Swagger file for your API, and a test login for it.
+
+The Wanderly sample uses these files:
+
+| File | Input |
+| - | - |
+| `wanderly-prd.md` | PRD |
+| `01-home.png` to `05-profile.png` | Screens: Home, Flight results, Trip details, Booking, Profile |
+| `wanderly-api.yaml` | API spec |
+| `wanderly-logo.png` | Logo |
+
+## Start a run
+
+### 1. Name and app type
+
+On the Projects page, click **New Project**. Choose **Mobile app** or **Web app**, then **Build with agent**. Enter `Wanderly` as the **Project Name** and click **Continue**.
+
+<Frame caption="Build with agent in the Create New Project dialog">
+  <img src="/images/agent-os/create-project-dialog.png" alt="The Create New Project dialog with Build with agent selected" width="460" />
+</Frame>
+
+The **New app** form opens with the name and app type filled in. You can also start from **Agent OS** in the sidebar, then **New app**.
+
+### 2. Add the files
+
+Drop each file on its area, or click the area to pick it.
+
+* **PRD**: `wanderly-prd.md`.
+* **Screens**: all five images. The counter shows how many you added, such as **5 of 25**.
+* **API spec**: `wanderly-api.yaml`. Studio reads it right away and shows its title and endpoint count, such as **Wanderly API 1.4.0: 9 endpoints**. If the spec has no server address, it says so, and the agent will ask you for one.
+* **Logo**: `wanderly-logo.png`.
+
+A file with a problem is shown in red with the reason, for example a PNG that isn't a real PNG. Click the **×** beside a file to remove it.
+
+| Input | Size limit |
+| - | - |
+| PRD | 50 MB |
+| Screens | 20 MB each, up to 25 |
+| API spec | 10 MB |
+| Logo | 10 MB |
+
+<Frame caption="The New app form with Wanderly's files">
+  <img src="/images/agent-os/new-app-files.png" alt="The New app form with the PRD, five screens, the API spec and the logo added" />
+</Frame>
+
+### 3. Languages and test login
+
+Both are optional.
+
+* **App languages**: a comma-separated list, such as `English, Hindi`. With none, the agent uses the PRD's language, or English.
+* **Test login**: a username and password for your API, and notes such as which account type it is. The agent signs in with it to call every endpoint live. Fill in both the username and the password, or neither. It is never saved.
+
+<Frame caption="App languages and the test login">
+  <img src="/images/agent-os/new-app-options.png" alt="The App languages field and the Test login fields" />
+</Frame>
+
+### 4. Start
+
+Click **Start**. Studio uploads the files and opens the run page. If the machine is busy, the run waits as **Waiting for a machine** and starts by itself.
+
+## Answer the agent's questions
+
+The agent asks all its questions at once, near the start. It asks only when it can't go on without you:
+
+* The API spec has no server address.
+* It needs a test login to check the API and none was given.
+* It needs an API key or another secret.
+* The server can't be reached from the internet, such as `localhost` or a VPN-only host.
+* The PRD contradicts itself on something that changes the app.
+* A screen is mentioned but missing, and the PRD doesn't describe it.
+
+The run shows **Needs your answers**, and you get a notice. Each question says why it is asked. Pick an option, type an answer, or paste a secret, then click **Send answers**. The agent carries on right away.
+
+<Frame caption="The agent's questions for Wanderly">
+  <img src="/images/agent-os/run-questions.png" alt="Two questions from the agent: a choice and a secret key" />
+</Frame>
+
+<Note>
+  Only the person who started the run can answer. Secret answers are sent only to the agent and are never saved.
+</Note>
+
+## Watch it build
+
+The run page shows:
+
+* **The header**: app type, who started it, how long it has run, the number of files, and the endpoints in the spec.
+* **Progress**, on the left: each phase with a tick and how long it took, the one it is working on, and what is still to come.
+* **Choices the agent made**: what it decided because the PRD and screens didn't say, such as how sign-in works.
+* **Live log**: each step as it happens. Passed checks are green and failed ones red.
+
+<Frame caption="A run building its screens, with its progress on the left, the choices it made and the live log">
+  <img src="/images/agent-os/run-building.png" alt="The run page for Wanderly while it builds the screens" />
+</Frame>
+
+| Phase | What the agent does |
+| - | - |
+| **Reading your files** | Reads everything and writes an app spec: flows, screens, data and sign-in |
+| **Planning the app** | Picks the app name, navigation, design direction, and where the data comes from |
+| **Creating the project** | Creates the Studio project |
+| **Setting up the basics** | Theme, text styles, themed components, API calls, sign-in and navigation |
+| **Building the screens** | Every page: layout, style, data and actions |
+| **Testing and fixing** | Previews and scores each screen, calls the API live, checks pages and bindings, then fixes what failed |
+| **Writing the report** | Writes the report |
+
+While it runs:
+
+* **The project is locked.** Click **Open project** to look at it, but you can't edit it. The Studio top bar reads **AI is building this app**, and the project shows a **Building** badge on the Projects page. It unlocks by itself when the run ends.
+* **You get a notice** when the run needs answers, is built or fails, wherever you are in Studio.
+* **Runs wait in line.** A machine builds two apps at a time, and each person can have one active run.
+* **It pauses at the usage limit** and carries on by itself when the limit resets.
+
+### Run status
+
+| Status | Meaning |
+| - | - |
+| **Waiting for a machine** | In line for a free slot. Starts by itself. |
+| **Starting** | The machine is getting the run ready |
+| **Building** | The agent is working |
+| **Needs your answers** | Waiting for you |
+| **Paused for the usage limit** | Carries on by itself when the limit resets |
+| **Done** | Built. The report is on the run page. |
+| **Failed** | Stopped with an error. You can resume or retry it. |
+| **Stopped** | Someone clicked **Stop**. You can resume or retry it. |
+
+## Read the report
+
+When the run is **Done**, the report is on the run page.
+
+<Frame caption="The report for Wanderly">
+  <img src="/images/agent-os/run-report.png" alt="The report with four numbers, the five screens with scores, and what was not checked" />
+</Frame>
+
+| Part | What it tells you |
+| - | - |
+| Summary | What was built and how it checked out, in two or three sentences |
+| **Screens built** | Screens built out of the screens planned |
+| **Screen match** | How close the screens are to your images, out of 100. A screen below 80 counts as a problem to fix. |
+| **API calls passed** | Endpoints that answered correctly with the test login |
+| **Problems left** | Problems still open after the fix rounds |
+| **Screens** | Each screen with its match out of 100, **Built** or **Not built**, and a note |
+| **Page errors**, **Data binding errors** | Errors left on pages and in data bindings, and how many endpoints could not be checked because their response is unknown |
+| **Fix rounds** | How many of the two fix-and-check rounds ran |
+| **In the PRD but not built** | Screens or flows the PRD asks for that aren't in the app |
+| **Choices the agent made** | What it decided because the PRD and screens didn't say |
+| **Not checked** | What it could not test, and why |
+
+Click **Open project** to carry on in Studio.
+
+## Run actions
+
+| Action | When | Who | What it does |
+| - | - | - | - |
+| **Full log** | Once the run has started | Anyone in the organization | Downloads the agent's full work log. Once the run ends, passwords, keys and tokens are removed from it. |
+| **Stop** | While it is active | Who started it, or an org manager | Stops the agent. What it built stays in the project. |
+| **Resume** | **Failed** or **Stopped** | Who started it | Carries on from where it stopped, on the same project |
+| **Retry** | When it has ended | Who started it | Starts a new run with the same files and builds a new project. The old run and project stay. |
+| **Delete** | When it has ended | Who started it, or an org manager | Deletes the run's log, findings and files. The project stays in Projects. This can't be undone. |
+
+On the Agent OS page, **Resume**, **Retry** and **Delete** are also in the **⋯** menu of each finished run.
+
+<Tip>
+  The test login is removed when a run ends. To check the API live again, enter it in the **Resume** or **Retry** dialog.
+</Tip>

@@ -124,6 +124,13 @@
         ]
       },
       {
+        "group": "Agent OS",
+        "pages": [
+          "studio-guide/features/agent-os",
+          "studio-guide/guides/build-an-app-with-agent-os"
+        ]
+      },
+      {
         "group": "Connect and ship",
         "pages": [
           "studio-guide/guides/connect-an-api",
