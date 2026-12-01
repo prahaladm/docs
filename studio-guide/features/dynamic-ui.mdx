@@ -11,20 +11,20 @@ description: "Add an AI assistant to your app that answers with real components,
 
 Mobile apps can only answer the questions they were built for. Every screen is designed, built and shipped ahead of time, so when a user wants something you didn't plan for, they hit a dead end.
 
-**Dynamic UI changes that.** It's an AI assistant feature for your apps, built by NativeFlow, that you add to any page of your mobile app. Your users ask in their own words, such as *"What's my next trip?"*, and it creates the UI for that answer on the spot: cards, list rows, badges, charts and forms, in your app's theme and filled with that user's live data.
+**Dynamic UI changes that.** It's an AI assistant feature for your apps, built by NativeFlow, that you add to any page of your mobile app. Your users ask in their own words, such as *"How much did I spend last month?"*, and it creates the UI for that answer on the spot: cards, list rows, badges, charts and forms, in your app's theme and filled with that user's live data.
 
-**It runs on what you've already built.** It uses the API calls, theme and pages you already have in Studio, so there's nothing to rebuild or wire up by hand. GET calls become data it can **show** in the UI it creates. Other calls, such as placing or cancelling an order, become forms it can **offer**.
+**It runs on what you've already built.** It uses the API calls, theme and pages you already have in Studio, so there's nothing to rebuild or wire up by hand. GET calls become data it can **show** in the UI it creates. Other calls, such as paying a bill or moving money, become forms it can **offer**.
 
 **Bring your own model.** We recommend Claude, but any model behind an Anthropic-compatible API works, such as one through OpenRouter. You set the model and key once in the setup panel.
 
 **Your users' data stays private.** The AI only creates the UI. The data that fills it travels from your API straight to the app, so the AI never sees your users' records, PINs, passwords or codes. See [What the AI can and can't see](#what-the-ai-can-and-cant-see).
 
-**Your users stay in control.** The AI can't change anything on its own. When an answer includes an action, such as placing an order, the AI only fills in a form. The user sees a **Check and confirm** sheet that lists exactly what will be sent to your API, and nothing is sent until they tap **Confirm**.
+**Your users stay in control.** The AI can't change anything on its own. When an answer includes an action, such as paying a bill, the AI only fills in a form. The user sees a **Check and confirm** sheet that lists exactly what will be sent to your API, and nothing is sent until they tap **Confirm**.
 
 The result: your app creates a new screen for each user's question, and you don't design, build or ship any of them.
 
-<Frame caption="An answer on a phone: the next trip as a highlight Card, with its status as a Badge">
-  <img src="/images/dynamic-ui/device-next-trip.png" alt="A Dynamic UI answer on a phone" width="302" />
+<Frame caption="A banking assistant built with Dynamic UI: a greeting and suggested questions">
+  <img src="/images/dynamic-ui/mintly-greeting.png" alt="The Mintly assistant greeting the user with suggested questions" width="300" />
 </Frame>
 
 <Note>
@@ -36,15 +36,15 @@ The result: your app creates a new screen for each user's question, and you don'
 
 | It can | Example |
 | - | - |
-| Answer with components | A trip as a Card, flights as ListRows, fares by date as a LineChart |
-| Show the user's own data | Their trips and flight results, fetched from your API as the signed-in user |
-| Offer an operation in a form | A **Hold seat** form with the chosen flight already filled in |
-| Ask for a PIN, password or code safely | A keypad sheet for the 6-digit booking code |
-| Open a page of your app | A button that opens a details page for the trip in the answer |
+| Answer with components | A monthly summary as a Card, spending by category as a BarChart |
+| Show the user's own data | Their balances and transactions, fetched from your API as the signed-in user |
+| Offer an operation in a form | A **Pay a bill** form with the biller already filled in |
+| Ask for a PIN, password or code safely | A keypad sheet for the transaction PIN |
+| Open a page of your app | A button that opens the details page for a transaction |
 | Listen | A mic button that understands English and 22 Indian languages |
 
-<Frame caption="Flight results as ListRows, each with a Book button">
-  <img src="/images/dynamic-ui/device-flights.png" alt="Flight results in a Dynamic UI answer" width="305" />
+<Frame caption="An answer to a spending question: a summary Card and a spending-by-category chart">
+  <img src="/images/dynamic-ui/mintly-spending-summary.png" alt="A monthly spending summary and a bar chart of spending by category" width="300" />
 </Frame>
 
 ## How it works
