@@ -1,0 +1,240 @@
+---
+title: "Add a Dynamic UI"
+description: "Set up a Dynamic UI in a travel app, deploy it and put it on a page."
+---
+
+## Overview
+
+This guide adds a Dynamic UI to **Wanderly**, a travel bookings app. By the end, a traveler can ask *"Flights from New York to Paris on Friday"* and book a flight from the answer.
+
+You create it with one click, then fill in nine setup steps.
+
+**Prerequisites**
+
+* A project with **authentication turned on** in **Config → Security**. A Dynamic UI answers for a signed-in user, so it can't be deployed without it.
+* The API calls it should use, defined in **CONNECT → API Calls**. Run each GET call once with **Send** so its fields are known. See [Connect an API](/studio-guide/guides/connect-an-api).
+* A Supabase account to host the server function. A free project is fine.
+* An Anthropic API key, or a key for an Anthropic-compatible gateway such as OpenRouter.
+
+The Wanderly sample uses these calls:
+
+| Call | Method | Becomes |
+| - | - | - |
+| `listTrips` | GET | A source: upcoming trips |
+| `searchFlights` | GET | A source: flights for a route and date |
+| `listBookings` | GET | A source: held and confirmed bookings |
+| `holdBooking` | POST | An operation: holds a seat and texts a 6-digit code |
+| `confirmBooking` | POST | An operation: confirms a held booking with the code |
+| `cancelBooking` | POST | An operation: cancels a booking |
+| `login` | POST | Excluded |
+
+## Create it
+
+In the left sidebar, expand **CONNECT** and click **Dynamic UI** (the sparkles icon).
+
+On a project with no Dynamic UI, click **Create**.
+
+<Frame caption="The Dynamic UI panel before anything is set up">
+  <img src="/images/dynamic-ui/empty-state.png" alt="Dynamic UI empty state" />
+</Frame>
+
+Studio creates a Dynamic UI named **Dynamic UI** and opens it. Rename it to `Trip assistant`.
+
+The panel has a list on the left, with each Dynamic UI marked **Deployed** or **Not deployed**. On the right are the name field, a badge with its short name, and two tabs: **Setup** and **Code**.
+
+<Frame caption="The panel with one Dynamic UI open on the Setup tab">
+  <img src="/images/dynamic-ui/panel-overview.png" alt="Dynamic UI panel overview" />
+</Frame>
+
+The **Setup** tab is nine numbered steps. A green tick means a step is done. An amber line says what is blocking it.
+
+## Set it up
+
+Fill in the steps in order. Each one is explained below.
+
+### 1. Auth
+
+Nothing to fill in. This step reads your **Security** settings and shows how callers are checked, for example *Callers are checked with supabase …*.
+
+If authentication is off, it reads *Turn on auth first: a Dynamic UI answers for a signed-in user.* Fix that in **Config → Security** before going on.
+
+<Frame caption="Step 1 when authentication is set up">
+  <img src="/images/dynamic-ui/step-auth.png" alt="Auth step done" width="675" />
+</Frame>
+
+### 2. Host
+
+This is the Supabase project that runs the server function. It can be different from your app's own project.
+
+If Supabase isn't connected yet, you see the connect card. Sign in, then choose a project from **Choose a project**. Click **Reload** if a project you just made is missing.
+
+<Frame caption="Picking the host project">
+  <img src="/images/dynamic-ui/step-host.png" alt="Host step with the project list open" width="672" />
+</Frame>
+
+<Note>
+  If Supabase was connected by another member of the project, you see their account name and the current host. Only they can change it.
+</Note>
+
+### 3. AI key
+
+Leave **Base URL** empty to call Anthropic directly. The default **Model** is `claude-sonnet-5-5`.
+
+To use a gateway, enter its URL and its model id. For OpenRouter that is `https://openrouter.ai/api` and `anthropic/claude-sonnet-5.5`.
+
+Paste the key and click **Save**. It is written straight into the host project's secrets as `ANTHROPIC_API_KEY`. Studio keeps only the last four characters, shown as a badge such as **Set · ••••abcd**.
+
+<Frame caption="AI key saved">
+  <img src="/images/dynamic-ui/step-ai-key.png" alt="AI key step" width="672" />
+</Frame>
+
+### 4. Sources: what it can read
+
+Every GET call is a source unless you exclude it. The step shows a summary such as *3 sources*. Click **Manage sources** to see the list.
+
+* **needs a sample** means the call has never been run, so its fields are unknown. Run it once in **API Calls**.
+* The picker beside each call sets who may use it: **Any signed-in user**, or **Only some roles** with a tick per role. Roles come from **Authentication**.
+* **Exclude** removes a call. Excluded calls are listed at the bottom with an undo button.
+
+<Frame caption="Manage sources in Wanderly">
+  <img src="/images/dynamic-ui/sources-dialog.png" alt="Sources dialog" width="600" />
+</Frame>
+
+### 5. Operations: what it can offer to do
+
+Every call that isn't a GET is an operation unless you exclude it. Exclude `login` and anything a user must never trigger, such as admin or health-check calls.
+
+Click **Manage operations**, then the arrow beside an operation to open its settings.
+
+| Setting | What it does |
+| - | - |
+| **Confirm with** | **Review sheet** (default), **Review sheet + biometric**, **An app screen**, or **No confirm (safe only)** |
+| **Safe** | Mark operations that move no money and change nothing important. Only safe ones can skip the confirm step. |
+| **Label** | The field's name in the form, such as `Booking code` for `otp` |
+| **Fixed value** | A value the user never types. `$me.id` fills in the signed-in user's id. |
+| **Money** | Shows the field as an amount |
+| **Hidden** | Leaves the field out of the form |
+| **Success message** | Shown after it succeeds |
+| **Ask again after** | A question asked for the user after it succeeds, such as *Show my held bookings* |
+
+If an operation shows **needs inputs**, click **Declare from the call** so a form can be built.
+
+<Frame caption="confirmBooking settings, with login excluded">
+  <img src="/images/dynamic-ui/operations-dialog.png" alt="Operations dialog" />
+</Frame>
+
+For Wanderly, set:
+
+| Operation | Success message | Ask again after |
+| - | - | - |
+| `holdBooking` | Seat held for 10 minutes. We've texted you a code. | Show my held bookings |
+| `confirmBooking` | Booked. Your ticket is in Trips. | Show my trips |
+
+Label `otp` as `Booking code`. Inputs named like a PIN, password or code (`pin`, `mpin`, `otp`, `password`) are never shown in the form or to the AI. The app asks for them on a secure sheet after the user taps **Confirm**.
+
+### 6. Pages: where it can send the user
+
+Optional. Switch on pages an answer may open with a button. Route params are listed next to the name and filled in by the answer. Switch on **Trips** and **Trip Details · bookingId**.
+
+<Frame caption="Trip Details switched on">
+  <img src="/images/dynamic-ui/step-pages.png" alt="Pages step" width="672" />
+</Frame>
+
+### 7. Instructions
+
+Everything the AI should know, one point per line: who it is, how answers should look, and what each source, operation or page is for. Refer to them by the names shown as badges under the box.
+
+```text
+You are the trip assistant inside Wanderly, for travelers.
+Never promise refunds or prices you have not read from a source.
+Keep answers short. Lead with what they asked for, then the detail.
+listTrips: show each trip as a ListRow with its dates, and its status as a Badge.
+searchFlights: show each flight as a ListRow with departure time and price, and a Button "Book" that asks to book it.
+To book a flight, answer with a Form for holdBooking: pre-fill the flight, show class and passengers, button "Hold seat".
+listBookings: show held bookings with a Button "Confirm" that asks to confirm it.
+To confirm a held booking, answer with a Form for confirmBooking: pre-fill the booking, button "Confirm booking".
+For more about one booking, offer a button to Trip Details.
+Use the "highlight" Card for the next trip.
+```
+
+Don't write security rules here. Who the user is and what they may read are enforced by the server function, whatever the instructions say.
+
+<Frame caption="Instructions with the name badges underneath">
+  <img src="/images/dynamic-ui/step-instructions.png" alt="Instructions step" width="672" />
+</Frame>
+
+### 8. Voice input
+
+The mic in the question bar. **Speech engine** is **Sarvam** by default: it understands English and 22 Indian languages and detects the language by itself. Choose **Device** to use the phone's own recognizer instead, with no key.
+
+With Sarvam, pick an **Output** style and a **Language** (**Auto-detect** by default), then save a **Sarvam key**. It goes into the host's secrets as `SARVAM_API_KEY` and never ships in the app.
+
+<Frame caption="Voice input with Sarvam">
+  <img src="/images/dynamic-ui/step-voice.png" alt="Voice step" width="672" />
+</Frame>
+
+<Note>
+  The recorder is a native module. After changing voice settings, redeploy and also make a new app build.
+</Note>
+
+### 9. Deploy
+
+Click **Deploy**. When it finishes, the button changes to **Redeploy** and a badge shows when it was deployed. Anything that blocks a deploy is listed above the button.
+
+<Frame caption="Deployed">
+  <img src="/images/dynamic-ui/step-deploy.png" alt="Deploy step" width="672" />
+</Frame>
+
+## Put it on a page
+
+**1. Add the component**
+
+Add a page called `Assistant`, or open one you have. In the **Component Palette**, under **Others**, drag **Dynamic UI** onto the page. It fills the space it's given, so put it where nothing scrolls it away.
+
+<Frame caption="The Dynamic UI component in the palette">
+  <img src="/images/dynamic-ui/palette-dynamic-ui.png" alt="Dynamic UI in the Component Palette" width="240" />
+</Frame>
+
+**2. Choose which Dynamic UI it shows**
+
+With the component selected, the **Properties** panel has a **Dynamic UI** section. Choose `Trip assistant` from **Choose a Dynamic UI**.
+
+Then fill in **Greeting**, such as *Hi! Ask about your trips, or find and book a flight.*, and **Empty hint**, such as *Try "What's my next trip?"*
+
+<Frame caption="Choosing the Dynamic UI in Properties">
+  <img src="/images/dynamic-ui/properties-picker.png" alt="Dynamic UI section in Properties" width="275" />
+</Frame>
+
+On the canvas, the component shows your greeting and a fixed sample question and answer, so you can style the bubbles. It does not call your Dynamic UI.
+
+<Frame caption="The Assistant page on the canvas">
+  <img src="/images/dynamic-ui/canvas-assistant.png" alt="Assistant page" width="362" />
+</Frame>
+
+## When to redeploy or rebuild
+
+| You changed | Do this |
+| - | - |
+| Instructions, sources, operations, pages, AI key settings, or the Code tab | **Redeploy** |
+| Themed components or bubble styles | Rebuild the app |
+| Voice settings | Both |
+
+The Deploy step shows **Changes not deployed — redeploy to update** when the setup has changed since the last deploy, and **Core vN available — redeploy to update** when there is a newer server core.
+
+## What users see
+
+Build the app and sign in. Each question gets an answer drawn with your themed components, filled with the user's own data.
+
+<Columns cols={2}>
+  <Frame caption="A trip answer with follow-up buttons">
+    <img src="/images/dynamic-ui/device-next-trip.png" alt="Answer to What's my next trip" width="302" />
+  </Frame>
+  <Frame caption="Flight results, each with a Book button">
+    <img src="/images/dynamic-ui/device-flights.png" alt="Flight search results" width="305" />
+  </Frame>
+</Columns>
+
+## Next steps
+
+* [Style a Dynamic UI](/studio-guide/guides/style-a-dynamic-ui) to match the bubbles and answers to your design.
+* [Dynamic UI configuration](/studio-guide/reference/dynamic-ui-settings) for the Code tab, actions and every prop.

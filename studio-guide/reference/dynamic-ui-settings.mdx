@@ -1,0 +1,182 @@
+---
+title: "Configuration"
+description: "Every setup step, operation setting, component prop and action for Dynamic UI."
+---
+
+## Setup steps
+
+The **Setup** tab in **CONNECT → Dynamic UI**.
+
+| Step | What it sets | Needs a redeploy |
+| - | - | - |
+| **1. Auth** | Nothing. Shows how callers are checked, from **Security**. | – |
+| **2. Host** | The Supabase project that runs the function | Yes |
+| **3. AI key** | **Base URL**, **Model**, and the key | Yes |
+| **4. Sources** | Which GET calls it can read, and who may use each | Yes |
+| **5. Operations** | Which other calls it can offer, and how each is confirmed | Yes |
+| **6. Pages** | Pages an answer can open with a button | Yes |
+| **7. Instructions** | The AI's instructions, one point per line | Yes |
+| **8. Voice input** | Speech engine, output, language, Sarvam key | Yes, and an app rebuild |
+| **9. Deploy** | Deploys the function to the host | – |
+
+### Blocked messages
+
+A blocked step shows an amber line. These block a deploy:
+
+| Message | Fix |
+| - | - |
+| *Turn on auth first: a Dynamic UI answers for a signed-in user.* | Turn on authentication in **Config → Security** |
+| *Add the Supabase project URL and anon key in Security.* | Fill them in under **Security** |
+| *Add the Auth0 domain in Security.* | Same |
+| *Add the Cognito user pool ID in Security, so tokens can be checked.* | Same |
+| *Add the WorkOS client ID in Security.* | Same |
+| *Add a profile endpoint in Security: it is how the function checks who is asking.* | For custom JWT auth |
+| *The base URL must start with https://.* | Fix **Base URL** in step 3 |
+| *Pick a host first.* | Choose a host in step 2 before saving keys |
+
+### Deploy badges
+
+| Badge | Meaning |
+| - | - |
+| **Deployed** *date* | Last successful deploy |
+| **Changes not deployed — redeploy to update** | The setup or code changed since the last deploy |
+| **Core vN available — redeploy to update** | A newer server core is out. Redeploying upgrades it without touching your code. |
+| **Last deploy failed** | The error is shown under the button |
+
+<Frame caption="A setup that has changed since the last deploy">
+  <img src="/images/dynamic-ui/step-deploy-pending.png" alt="Changes not deployed badge" width="672" />
+</Frame>
+
+## AI key
+
+| Field | Default | Notes |
+| - | - | - |
+| **Base URL** | Empty (Anthropic) | Any Anthropic-compatible gateway. OpenRouter: `https://openrouter.ai/api` |
+| **Model** | `claude-sonnet-5-5` | OpenRouter: `anthropic/claude-sonnet-5.5` |
+| Key | – | Saved in the host as `ANTHROPIC_API_KEY`. Sent to a gateway as a Bearer token. Studio keeps the last four characters. |
+
+## Sources and operations
+
+Every GET call is a **source**. Every other call is an **operation**. Both are included unless you click **Exclude**.
+
+### Who can use a call
+
+The picker beside each call, saved to your **Security** settings and checked by the function on every request:
+
+| Option | Meaning |
+| - | - |
+| **Any signed-in user** | The default |
+| **Only some roles** | Tick the roles. With none ticked, *nobody can use it*. |
+
+Roles are defined in **Authentication**. With no roles defined, the picker reads **Any signed-in user** and can't be changed.
+
+### Operation settings
+
+| Setting | Values | Notes |
+| - | - | - |
+| **Confirm with** | **Review sheet**, **Review sheet + biometric**, **An app screen**, **No confirm (safe only)** | Review sheet is the default |
+| **Safe** | On or off | *Moves no money, changes nothing important.* Required for **No confirm**. |
+| **Page that confirms this** | A page | Only with **An app screen**. Map each input to a route param. |
+| **Label** | Text | The field's label in the form |
+| **Fixed value** | Text, or `$me.<field>` | Never shown or typed. `$me.id` is the signed-in user's id. |
+| **Money** | On or off | Shows the field as an amount |
+| **Hidden** | On or off | Leaves the field out of the form |
+| **Idempotency header** | Header name | Optional. For APIs that require one: the header is sent with a new unique id on every run. |
+| **Success message** | Text | Shown after success |
+| **Ask again after** | A question | Sent as a follow-up after success, such as *Show my held bookings* |
+
+**Review sheet + biometric** needs biometrics turned on in **Security**. Until then, the operation won't run.
+
+**needs inputs** means the call has no declared inputs, so no form can be built. Click **Declare from the call**.
+
+### Filled in for you
+
+| Input | What happens |
+| - | - |
+| Named like `user_id`, `owner_id`, `created_by` | Filled with the signed-in user's id by the server |
+| Named like `pin`, `mpin`, `otp`, `cvv` | Asked on the secure sheet with a keypad. A pattern such as `^\d{6}$` sets the number of dots. |
+| Named like `password`, `passcode`, or format `password` | Asked on the secure sheet as a masked field with **Show** / **Hide** |
+| Headers | Never shown in the form |
+| Switches the user didn't touch | Not sent |
+
+The secure sheet opens after **Confirm**. Several secrets are asked one after another (*Step 1 of 2*). A 401 or 403 from your API keeps the sheet open and clears it. Other errors close it and show the error on the review sheet. Secrets never reach the AI or the chat history.
+
+## Voice input
+
+| Field | Values | Default |
+| - | - | - |
+| **Speech engine** | **Sarvam**, **Device** | Sarvam |
+| **Output** | **Mixed** (English words in English, the rest in its own script), **Native script only**, **All in English letters**, **Translate to English** | Mixed |
+| **Language** | **Auto-detect**, English, or one of 22 Indian languages | Auto-detect |
+| **Sarvam key** | – | Saved in the host as `SARVAM_API_KEY` |
+
+The device recognizer can't detect the language and uses `en-US` unless an action sets one.
+
+## Code tab
+
+The server function's own `index.ts`. It's real code that belongs to your app: add sources, tools and prompt logic here.
+
+It runs **after** the caller check. Whatever your hooks return is filtered by the user's roles and checked again before it reaches the app. The caller check, the roles filter and the keys live in a fixed core (`_core/`) that this file can't change.
+
+| Control | What it does |
+| - | - |
+| **Save** | Saves the file. Redeploy to make it live. |
+| **Discard** | Drops unsaved edits |
+| **Reset to starter** | Replaces the file with the starter. Your code in it is lost. |
+| **Hook types** | Read-only view of `_core/server/types.ts` |
+| **config.json as it will deploy** | Read-only view of what the Setup tab produces |
+
+<Frame caption="The Code tab">
+  <img src="/images/dynamic-ui/code-tab.png" alt="Code tab" />
+</Frame>
+
+## Dynamic UI component
+
+In the **Component Palette** under **Others**. Mobile only. Default size: fills the space (`flex: 1`), at least 320 px tall.
+
+| Prop | Default | Notes |
+| - | - | - |
+| Dynamic UI | – | Picked in the **Dynamic UI** section of **Properties** |
+| **Built-in question box** | On | Turn off to use your own Input and Button |
+| **Placeholder** | *Ask anything…* | Hint in the built-in question box |
+| **Greeting** | Empty | First line shown before any question |
+| **Empty hint** | Empty | Smaller line under the greeting |
+
+The **Question** and **Answer** bubble settings are listed in [Style a Dynamic UI](/studio-guide/guides/style-a-dynamic-ui#bubbles).
+
+The **Dynamic UI** section of **Properties** also has **Open** (opens the panel), **With a mic button (speech to text, mobile app only)** and **Add question bar**.
+
+## Actions
+
+| Action | Fields | Notes |
+| - | - | - |
+| **Ask Dynamic UI** | **Dynamic UI** (a Dynamic UI component on this page), **Question** | Question is usually bound to an Input. Empty questions are ignored. Mobile only. |
+| **Voice Input** | **Write text to** (a variable), **Language** | Text appears after the user taps stop. Leave Language empty to auto-detect with Sarvam. Mobile only. |
+
+<Frame caption="The Ask Dynamic UI action">
+  <img src="/images/dynamic-ui/ask-action.png" alt="Ask Dynamic UI action" width="275" />
+</Frame>
+
+## Answer components
+
+What the AI can put in an answer:
+
+| Component | Use | Takes a themed component |
+| - | - | - |
+| Column, Row, Box | Layout | Yes |
+| Card | A grouped block | Yes |
+| Divider | A thin rule | Yes |
+| Spacer | Space | No |
+| Text, Heading | Words | Yes |
+| Icon | An icon | No |
+| Badge | A short status | Yes |
+| ListRow | One row of a list | No |
+| ProgressBar | Progress toward a value | No |
+| Button | Asks a follow-up, opens a page, or starts an operation | Yes |
+| Repeat | One block per row of a source | No |
+| BarChart, LineChart | Charts over rows | Yes |
+| Form | A form for an operation or a question | Yes |
+
+## Deleting a Dynamic UI
+
+The trash icon at the top of the panel deletes it from the project. The deployed function stays in the host project until you remove it there.
