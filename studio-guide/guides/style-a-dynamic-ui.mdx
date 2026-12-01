@@ -1,0 +1,123 @@
+---
+title: "Style a Dynamic UI"
+description: "Match the chat bubbles, answer components and question bar to your app's design."
+---
+
+## Overview
+
+A Dynamic UI is styled in three places:
+
+| What | Where you set it |
+| - | - |
+| The question and answer **bubbles** | Props on the **Dynamic UI** component |
+| The **components inside answers** (cards, text, buttons, forms) | Themed components ticked **Use in Dynamic UI** |
+| The **question bar** | Your own Input and Button, added with **Add question bar** |
+
+The AI chooses the layout of each answer. You choose how every piece looks.
+
+<Tip>
+  **Set up with AI** styles all three to match your app. Use this page to fine-tune what it did, or to style by hand.
+</Tip>
+
+## Bubbles
+
+Select the Dynamic UI component. The **Properties** panel has a **Question bubble** group and an **Answer bubble** group with the same settings.
+
+| Setting | Question default | Answer default |
+| - | - | - |
+| **Background** | Theme primary color | Theme surface color |
+| **Text color** | The color that reads on primary | Theme text color |
+| **Border color** | None | Theme border color |
+| **Border width** | 0 | 1 |
+| **Corner radius** | 18 | 18 |
+| **Padding top and bottom** | 10 | 14 |
+| **Padding left and right** | 14 | 14 |
+| **Width** | **Fit** | **Full** |
+| **Side** | **Right** | – |
+
+**Fit** hugs the content, up to 85% of the row. **Full** takes the whole row. **Side** sets which side question bubbles sit on.
+
+Empty colors fall back to the theme, so the bubbles follow light and dark mode. Use theme color tokens rather than fixed hex values for the same reason.
+
+<Frame caption="Question and Answer groups in Properties">
+  <img src="/images/dynamic-ui/bubble-props.png" alt="Bubble settings" width="275" />
+</Frame>
+
+<Tip>
+  To reuse the same bubbles on several pages, save the component as a themed component of type **Dynamic UI** and apply it. See [Themed Components](/studio-guide/features/themed-components).
+</Tip>
+
+## Answer components
+
+Answers are built from these components: Column, Row, Box, Card, Divider, Spacer, Text, Heading, Icon, Badge, ListRow, ProgressBar, Button, Repeat, BarChart, LineChart and Form.
+
+To style them, use **themed components**. In **CONFIG → Runtime Theme → Themed Components**, each card has a **Use in Dynamic UI** checkbox. It only appears once the project has a Dynamic UI.
+
+<Frame caption="Use in Dynamic UI ticked on the highlight Card">
+  <img src="/images/dynamic-ui/preset-tick.png" alt="Use in Dynamic UI checkbox" width="550" />
+</Frame>
+
+These types can be styled this way: Card, Text, Heading, Button, Badge, Row, Column, Box, Divider, Form, BarChart and LineChart.
+
+**How the AI uses them**
+
+The AI sees only the **names** of ticked themed components, never their styles. It picks one by name for a component in an answer, such as the `highlight` Card. So:
+
+* **Name them for what they mean**: `highlight`, `muted`, `warning`, `primary`, `secondary`. A name like `card2` or `Home screen card` gives the AI nothing to go on.
+* **Mention them in the instructions** when it matters: *Use the "highlight" Card for the next trip.*
+* **Tick only the ones you want used.** Unticked themed components never reach the AI.
+
+**What carries over**
+
+Spacing, borders, colors, and text size, weight and font. Layout and width do not: the AI decides those.
+
+**When the AI doesn't name one**
+
+1. A themed component the AI named is used.
+2. Otherwise, the type's **default** themed component is used.
+3. Otherwise, theme colors and built-in spacing are used.
+
+A name that doesn't exist, or a themed component that was deleted, falls back the same way without an error.
+
+The default themed component also styles the Dynamic UI's own parts, such as the review sheet. A Button named `secondary` or `outline` is used for **Edit** and **Cancel**.
+
+**Form fields**
+
+Fields in answer forms use the **default** Input, Select and Switch themed components, ticked **Use in Dynamic UI**. The AI never picks these by name.
+
+<Note>
+  Themed components ship inside the app. After changing one, rebuild the app. A redeploy is not needed.
+</Note>
+
+## Question bar
+
+By default the Dynamic UI draws its own question box, with the **Placeholder** text *Ask anything…*. To style it like the rest of your app, replace it with your own Input and Button.
+
+**1. Add the question bar**
+
+Select the Dynamic UI component. In the **Dynamic UI** section of **Properties**, tick **With a mic button (speech to text, mobile app only)** if you want voice, then click **Add question bar**.
+
+Studio turns off **Built-in question box**, adds an Input and a Send button under the Dynamic UI, and adds a page variable that holds what the user types.
+
+<Frame caption="The added question bar: an Input and a Send button">
+  <img src="/images/dynamic-ui/question-bar.png" alt="Question bar on the canvas" width="362" />
+</Frame>
+
+**2. Style it**
+
+The Input and Button are ordinary components. Apply your themed components to them or style them in **Properties**.
+
+**How it's wired**
+
+The Send button runs the **Ask Dynamic UI** action: **Dynamic UI** is the component on this page, **Question** is bound to the Input's variable. Empty questions are ignored. You can use the same action from any button, for example a *"What's my next trip?"* shortcut chip.
+
+The mic button runs the **Voice Input** action, which writes what the user said into the same variable after they tap stop.
+
+<Frame caption="The styled Dynamic UI in the preview: themed bubbles, cards and question bar">
+  <img src="/images/dynamic-ui/device-next-trip.png" alt="A styled Dynamic UI answer in the preview" width="302" />
+</Frame>
+
+## Next steps
+
+* [Dynamic UI configuration](/studio-guide/reference/dynamic-ui-settings) for every prop and action.
+* [Themed Components](/studio-guide/features/themed-components) for creating and applying presets.

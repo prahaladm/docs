@@ -115,6 +115,15 @@
         ]
       },
       {
+        "group": "Dynamic UI",
+        "pages": [
+          "studio-guide/features/dynamic-ui",
+          "studio-guide/guides/add-a-dynamic-ui",
+          "studio-guide/guides/style-a-dynamic-ui",
+          "studio-guide/reference/dynamic-ui-settings"
+        ]
+      },
+      {
         "group": "Connect and ship",
         "pages": [
           "studio-guide/guides/connect-an-api",
